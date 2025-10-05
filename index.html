@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee List</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Shopsy - Employee List</h2>
+
+    <div class="form">
+      <label for="ename">Employee Name</label>
+      <input type="text" id="ename" placeholder="Enter name">
+    </div>
+    <br><br>
+
+    <div class="form">
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" placeholder="Enter phone number">
+    </div>
+    <br><br>
+
+    <button id="add">Add Employee</button>
+    <br><br>
+    <table id="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const ename = document.getElementById("ename");
+    const phone = document.getElementById("phone");
+    const add = document.getElementById("add");
+    const tablebody = document.querySelector("#table tbody");
+
+    let editIndex = null;
+
+    add.addEventListener("click", () => {
+      const name = ename.value.trim();
+      const ph = phone.value.trim();
+
+      if (name === "" || ph === "") {
+        alert("Please enter both name and phone number");
+        return;
+      }
+
+      if (editIndex === null) {
+        // Add new employee
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${name}</td>
+          <td>${ph}</td>
+          <td>
+            <button class="action edit">Edit</button>
+            <button class="action delete">Delete</button>
+          </td>
+        `;
+        tablebody.appendChild(row);
+      } else {
+        // Update existing employee
+        const rows = tablebody.querySelectorAll("tr");
+        rows[editIndex].children[0].textContent = name;
+        rows[editIndex].children[1].textContent = ph;
+        editIndex = null;
+        add.textContent = "Add Employee";
+      }
+
+      // Clear inputs
+      ename.value = "";
+      phone.value = "";
+    });
+
+    tablebody.addEventListener("click", (e) => {
+      if (e.target.classList.contains("delete")) {
+        e.target.closest("tr").remove();
+      }
+
+      if (e.target.classList.contains("edit")) {
+        const row = e.target.closest("tr");
+        ename.value = row.children[0].textContent;
+        phone.value = row.children[1].textContent;
+        editIndex = Array.from(tablebody.children).indexOf(row);
+        add.textContent = "Update Employee Details";
+      }
+    });
+  </script>
+
+</body>
+
+</html>
